@@ -3,6 +3,10 @@ package Controllers.DashBoardContent;
 import db.DBConnection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import jdk.jfr.Category;
+import model.Author;
+import model.Book;
+import model.BookCategory;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -14,9 +18,9 @@ import java.util.Map;
 public class ViewBookController {
     Connection connection = DBConnection.getInstance().getConnection();
 
-    private ObservableList<Map<String,String>> loadBookData(String sql, String searchMember){
+    private ObservableList<Book> loadBookData(String sql, String searchMember){
 
-        ObservableList<Map<String,String>> masterBookList = FXCollections.observableArrayList();
+        ObservableList<Book> masterBookList = FXCollections.observableArrayList();
 
 
         try {
@@ -39,16 +43,16 @@ public class ViewBookController {
 
             while (resultSet.next()) {
 
-                Map<String, String> book = new HashMap<>();
+                Book book = new Book();
 
-                book.put("book_id", resultSet.getString("book_id"));
-                book.put("isbn", resultSet.getString("isbn"));
-                book.put("title", resultSet.getString("title"));
-                book.put("author_name", resultSet.getString("author_name"));
-                book.put("category_name", resultSet.getString("category_name"));
-                book.put("published_year", resultSet.getString("published_year"));
-                book.put("quantity", resultSet.getString("quantity"));
-                book.put("available_quantity", resultSet.getString("available_quantity"));
+                book.setId(resultSet.getInt("book_id"));
+                book.setIsbn( resultSet.getString("isbn"));
+                book.setTitle( resultSet.getString("title"));
+                book.setAuthorName(resultSet.getString("author_name"));
+                book.setCategoryName( resultSet.getString("category_name"));
+                book.setYear(Integer.valueOf(resultSet.getString("published_year")));
+                book.setQuantity(resultSet.getInt("quantity"));
+                book.setAvailableQty( resultSet.getInt("available_quantity"));
 
                 masterBookList.add(book);
 
@@ -62,7 +66,7 @@ public class ViewBookController {
 
     }
 
-    public ObservableList<Map<String, String>> allBookData() {
+    public ObservableList<Book> allBookData() {
         return loadBookData(all(), null);
     }
 
@@ -73,7 +77,7 @@ public class ViewBookController {
                 " INNER JOIN book_categories bc ON b.category_id = bc.category_id;\n";
     }
 
-    public ObservableList<Map<String,String>> searchBookdata(String searchMember) {
+    public ObservableList<Book> searchBookdata(String searchMember) {
         return loadBookData(search(), searchMember);
     }
 
