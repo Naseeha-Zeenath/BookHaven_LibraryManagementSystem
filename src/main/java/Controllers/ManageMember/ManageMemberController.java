@@ -3,6 +3,7 @@ package Controllers.ManageMember;
 import db.DBConnection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import model.Member;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -15,9 +16,9 @@ public class ManageMemberController {
 
     Connection connection = DBConnection.getInstance().getConnection();
 
-    public ObservableList<Map<String, String>> loadSearchMemberData(String searchValue) {
+    public ObservableList<Member> loadSearchMemberData(String searchValue) {
 
-        ObservableList<Map<String,String>> masterMemberList = FXCollections.observableArrayList();
+        ObservableList<Member> masterMemberList = FXCollections.observableArrayList();
 
         String sql = "SELECT * FROM members WHERE member_id LIKE ? " +
                 "OR name LIKE ? " +
@@ -43,14 +44,14 @@ public class ManageMemberController {
 
             while (resultSet.next()) {
 
-                Map<String, String> member = new HashMap<>();
+                Member member = new Member();
 
-                member.put("member_id", resultSet.getString("member_id"));
-                member.put("name", resultSet.getString("name"));
-                member.put("email", resultSet.getString("email"));
-                member.put("phone", resultSet.getString("phone"));
-                member.put("address", resultSet.getString("address"));
-                member.put("status", resultSet.getString("status"));
+                member.setId( resultSet.getString("member_id"));
+                member.setName( resultSet.getString("name"));
+                member.setEmail( resultSet.getString("email"));
+                member.setContactNo(resultSet.getString("phone"));
+                member.setAddress(resultSet.getString("address"));
+                member.setStatus( resultSet.getString("status"));
 
                 masterMemberList.add(member);
 
@@ -65,10 +66,10 @@ public class ManageMemberController {
     }
 
 
-    public void updateMemberStatus(String memberId) {
-        if(memberId != null){
-              String SearchSql = "SELECT status FROM members WHERE member_id = '"+memberId+"';";
-              String UpdateSql = "UPDATE members SET status = ? WHERE member_id = '"+memberId+"';";
+    public void updateMemberStatus(Member member) {
+        if(member.getId() != null){
+              String SearchSql = "SELECT status FROM members WHERE member_id = '"+member.getId()+"';";
+              String UpdateSql = "UPDATE members SET status = ? WHERE member_id = '"+member.getId()+"';";
 
             try {
                 PreparedStatement preparedStatement = connection.prepareStatement(SearchSql);
@@ -90,7 +91,6 @@ public class ManageMemberController {
                 }
 
 
-
             } catch (SQLException e) {
                 throw new RuntimeException(e);
             }
@@ -98,29 +98,19 @@ public class ManageMemberController {
     }
 
 
-    public String updateMemberDetails(String memberId, String name, String phone, String email, String address) {
+    public String updateMemberDetails(Member member) {
 
-        if (memberId == null || memberId.isBlank()) {
-            return "Member not selected...";
-        }else if(name.isEmpty() || phone.isEmpty() || email.isEmpty() || address.isEmpty()){
-            return "Please fill in all required fields...";
-        } else if (name.length() >100) {
-            return "Member Name cannot exceed 100 characters...";
-        } else if (!phone.matches("^07[0-9]{8}$")) {
-            return "Please enter a valid 10-digit mobile number.";
-        } else if (!email.matches(".+@.+\\..+")) {
-            return "Please enter a valid email address.";
-        }else {
+
             String sql = "UPDATE members SET name = ?,phone = ?,email = ?,address = ? WHERE member_id = ?";
 
             try {
                 PreparedStatement preparedStatement = connection.prepareStatement(sql);
 
-                preparedStatement.setString(1, name);
-                preparedStatement.setString(2, phone);
-                preparedStatement.setString(3, email);
-                preparedStatement.setString(4, address);
-                preparedStatement.setString(5, memberId);
+                preparedStatement.setString(1, member.getName());
+                preparedStatement.setString(2, member.getContactNo());
+                preparedStatement.setString(3, member.getEmail());
+                preparedStatement.setString(4, member.getAddress());
+                preparedStatement.setString(5, member.getId());
 
                 preparedStatement.executeUpdate();
 
@@ -129,7 +119,7 @@ public class ManageMemberController {
             } catch (SQLException e) {
                 throw new RuntimeException(e);
             }
-        }
+
 
         return "Successfully Updated!";
     }

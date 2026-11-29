@@ -12,6 +12,7 @@ import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import model.Member;
 
 import java.io.IOException;
 import java.net.URL;
@@ -57,25 +58,25 @@ public class ManageMembersPageController implements Initializable {
     private Button btnUpdateMember;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colAddress;
+    private TableColumn<Member,String> colAddress;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colContactNo;
+    private TableColumn<Member,String> colContactNo;
 
     @FXML
-    private TableColumn<Map<String,String>, String> colEmail;
+    private TableColumn<Member, String> colEmail;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colId;
+    private TableColumn<Member,String> colId;
 
     @FXML
-    private TableColumn<Map<String ,String>,String> colName;
+    private TableColumn<Member,String> colName;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colStatus;
+    private TableColumn<Member,String> colStatus;
 
     @FXML
-    private TableView<Map<String,String>> tblManageMember;
+    private TableView<Member> tblManageMember;
     @FXML
     private Label txtInvalidUpdateMember;
 
@@ -100,34 +101,53 @@ public class ManageMembersPageController implements Initializable {
     @FXML
     private TextField txtUpdateFullName;
 
+    private ObservableList<Member> masterMemberList = FXCollections.observableArrayList();
 
-
-
-    private ObservableList<Map<String, String>> masterMemberList = FXCollections.observableArrayList();
+    private Member member;
 
     @FXML
     void btnLogOutOnAction(ActionEvent event) {
-
+//TODO
     }
 
     @FXML
     void btnMemberStatusOnAction(ActionEvent event) {
-
-        manageMemberController.updateMemberStatus(txtMemberId.getText());
-        txtInvalidUpdateMember.setText(btnMemberStatus.getText()+" Sucessfully");
+        if (txtMemberId.getText() == null || txtMemberId.getText().isBlank()) {
+            txtInvalidUpdateMember.setText("Please select a member...");
+        }else {
+            member = new Member();
+            member.setId(txtMemberId.getText());
+            manageMemberController.updateMemberStatus(member);
+            txtInvalidUpdateMember.setText(btnMemberStatus.getText()+" Sucessfully");
+        }
     }
 
     @FXML
     void btnUpdateMemberOnAction(ActionEvent event) {
-        txtInvalidUpdateMember.setText(
-                manageMemberController.updateMemberDetails(
-                        txtMemberId.getText(),
-                        txtUpdateFullName.getText(),
-                        txtUpdateContactNumber.getText(),
-                        txtUpdateEmail.getText(),
-                        txtUpdateAddress.getText()
-                )
-        );
+
+        if (txtMemberId == null || txtMemberId.getText().isBlank()) {
+            txtInvalidUpdateMember.setText( "Member not selected...");
+        }else if(txtUpdateFullName.getText().isEmpty() || txtUpdateContactNumber.getText().isEmpty() ||
+                txtUpdateEmail.getText().isEmpty() || txtUpdateAddress.getText().isEmpty()){
+            txtInvalidUpdateMember.setText( "Please fill in all required fields...");
+        } else if (txtUpdateContactNumber.getLength() >100) {
+            txtInvalidUpdateMember.setText( "Member Name cannot exceed 100 characters...");
+        } else if (!txtUpdateContactNumber.getText().matches("^07[0-9]{8}$")) {
+            txtInvalidUpdateMember.setText( "Please enter a valid 10-digit mobile number.");
+        } else if (!txtUpdateEmail.getText().matches(".+@.+\\..+")) {
+            txtInvalidUpdateMember.setText( "Please enter a valid email address.");
+        }else {
+            member = new Member();
+            member.setId(txtMemberId.getText());
+            member.setName(txtUpdateFullName.getText());
+            member.setContactNo(txtUpdateContactNumber.getText());
+            member.setEmail(txtUpdateEmail.getText());
+            member.setAddress(txtUpdateAddress.getText());
+
+            txtInvalidUpdateMember.setText(
+                    manageMemberController.updateMemberDetails(member)
+            );
+        }
 
     }
 
@@ -139,13 +159,13 @@ public class ManageMembersPageController implements Initializable {
         tblManageMember.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, Value) -> {
             txtInvalidUpdateMember.setText(null);
             if (Value != null) {
-                txtMemberId.setText(Value.get("member_id"));
-                txtUpdateFullName.setText(Value.get("name"));
-                txtUpdateContactNumber.setText(Value.get("phone"));
-                txtUpdateEmail.setText(Value.get("email"));
-                txtUpdateAddress.setText(Value.get("address"));
+                txtMemberId.setText(Value.getId());
+                txtUpdateFullName.setText(Value.getName());
+                txtUpdateContactNumber.setText(Value.getContactNo());
+                txtUpdateEmail.setText(Value.getEmail());
+                txtUpdateAddress.setText(Value.getAddress());
 
-                if (Value.get("status").equals("Active")) {
+                if (Value.getStatus().equals("Active")) {
                     btnMemberStatus.setText("Inactive");
                 } else {
                     btnMemberStatus.setText("Active");
@@ -156,12 +176,12 @@ public class ManageMembersPageController implements Initializable {
     }
 
     private void setMemberData() {
-        colId.setCellValueFactory(cell-> new SimpleStringProperty(cell.getValue().getOrDefault("member_id","")));
-        colName.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("name","")));
-        colEmail.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("email","")));
-        colContactNo.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("phone","")));
-        colAddress.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("address","")));
-        colStatus.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("status","")));
+        colId.setCellValueFactory(cell-> new SimpleStringProperty(cell.getValue().getId()));
+        colName.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getName()));
+        colEmail.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getEmail()));
+        colContactNo.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getContactNo()));
+        colAddress.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getAddress()));
+        colStatus.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getStatus()));
 
         tblManageMember.setItems(masterMemberList);
     }
