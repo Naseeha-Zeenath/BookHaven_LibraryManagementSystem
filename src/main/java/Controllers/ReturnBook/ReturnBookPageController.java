@@ -197,7 +197,19 @@ public class ReturnBookPageController implements Initializable{
 
     @FXML
     void btnReturnBookClearOnAction(ActionEvent event) {
-//TODO
+        txtBorrowingId.setText(null);
+        txtBookTitle.setText(null);
+        txtBorrowedDate.setText(null);
+        txtDueDate.setText(null);
+        txtEmail.setText(null);
+        txtInvalidReturnBook.setText(null);
+        txtISBN.setText(null);
+        txtMemberId.setText(null);
+        txtMemberName.setText(null);
+        txtPhoneNo.setText(null);
+        txtReturnBookOverdueDaysCount.setText(null);
+        selectReturnBookDate.setValue(null);
+
     }
 
     @FXML
@@ -210,12 +222,29 @@ public class ReturnBookPageController implements Initializable{
             txtInvalidReturnBook.setText("Please select the return date.");
 
         }else {
+
+            LocalDate issueDate = LocalDate.parse(txtBorrowedDate.getText());
+
+            LocalDate returnDate = selectReturnBookDate.getValue();
+
+            if (returnDate.isBefore(issueDate)) {
+                txtInvalidReturnBook.setText("Return date cannot be before the borrowed date.");
+
+            }else if (selectReturnBookDate.getValue().isAfter(LocalDate.now())) {
+                txtInvalidReturnBook.setText("Return date cannot be in the future.");
+            }else{
+
             Borrow borrow = new Borrow();
 
             borrow.setId(Integer.valueOf(txtBorrowingId.getText()));
             borrow.setReturnDate(selectReturnBookDate.getValue());
 
-            txtInvalidReturnBook.setText(returnBookController.bookReturn(borrow));
+            if(returnBookController.bookReturn(borrow).equals("Book returned successfully!")){
+                btnReturnBookClearOnAction(null);
+            }else{
+                txtInvalidReturnBook.setText(returnBookController.bookReturn(borrow));
+            }
+            }
         }
     }
 
@@ -268,8 +297,7 @@ public class ReturnBookPageController implements Initializable{
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        selectReturnBookDate.valueProperty().addListener((observable, oldValue, newValue) ->
-            calculateOverdueDays());
+        selectReturnBookDate.valueProperty().addListener((observable, oldValue, newValue) -> calculateOverdueDays());
     }
 
     private void calculateOverdueDays() {

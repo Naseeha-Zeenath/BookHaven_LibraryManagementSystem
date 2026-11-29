@@ -14,6 +14,7 @@ import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import model.Member;
 
 import java.io.IOException;
 import java.net.URL;
@@ -67,36 +68,35 @@ public class ViewMembersPageController implements Initializable {
 
 
     @FXML
-    private TableColumn<Map<String,String>,String> colAddress;
+    private TableColumn<Member,String> colAddress;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colEmail;
+    private TableColumn<Member,String> colEmail;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colMemberId;
+    private TableColumn<Member,String> colMemberId;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colName;
+    private TableColumn<Member,String> colName;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colPhone;
+    private TableColumn<Member,String> colPhone;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colStatus;
+    private TableColumn<Member,String> colStatus;
 
     @FXML
-    private TableView<Map<String, String>> tblMembers;
+    private TableView<Member> tblMembers;
 
-    private ObservableList<Map<String, String>> masterMemberList = FXCollections.observableArrayList();
-    private FilteredList<Map<String, String>> filteredStudentList;
+    private ObservableList<Member> masterMemberList = FXCollections.observableArrayList();
 
     private void setMemberTable(){
-        colMemberId.setCellValueFactory(cell-> new SimpleStringProperty(cell.getValue().getOrDefault("member_id","")));
-        colName.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("name","")));
-        colEmail.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("email","")));
-        colPhone.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("phone","")));
-        colAddress.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("address","")));
-        colStatus.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("status","")));
+        colMemberId.setCellValueFactory(cell-> new SimpleStringProperty(cell.getValue().getId()));
+        colName.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getName()));
+        colEmail.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getEmail()));
+        colPhone.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getContactNo()));
+        colAddress.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getAddress()));
+        colStatus.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getStatus()));
 
         tblMembers.setItems(masterMemberList);
 
