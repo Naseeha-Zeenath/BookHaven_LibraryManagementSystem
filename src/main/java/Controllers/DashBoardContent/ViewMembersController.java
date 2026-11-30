@@ -4,19 +4,18 @@ package Controllers.DashBoardContent;
 import db.DBConnection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import model.Member;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.HashMap;
-import java.util.Map;
 
 public class ViewMembersController {
     Connection connection = DBConnection.getInstance().getConnection();
 
-    private ObservableList<Map<String,String>> loadMemberData(String sql, String searchMember){
-        ObservableList<Map<String,String>> masterMemberList = FXCollections.observableArrayList();
+    private ObservableList<Member> loadMemberData(String sql, String searchMember){
+        ObservableList<Member> masterMemberList = FXCollections.observableArrayList();
 
         try {
             PreparedStatement preparedStatement = connection.prepareStatement(sql);
@@ -36,14 +35,14 @@ public class ViewMembersController {
 
             while (resultSet.next()) {
 
-                Map<String, String> member = new HashMap<>();
+                Member member  = new Member();
 
-                member.put("member_id", resultSet.getString("member_id"));
-                member.put("name", resultSet.getString("name"));
-                member.put("email", resultSet.getString("email"));
-                member.put("phone", resultSet.getString("phone"));
-                member.put("address", resultSet.getString("address"));
-                member.put("status", resultSet.getString("status"));
+                member.setId(resultSet.getString("member_id"));
+                member.setName(resultSet.getString("name"));
+                member.setEmail(resultSet.getString("email"));
+                member.setContactNo( resultSet.getString("phone"));
+                member.setAddress( resultSet.getString("address"));
+                member.setStatus(resultSet.getString("status"));
 
                 masterMemberList.add(member);
 
@@ -57,16 +56,18 @@ public class ViewMembersController {
 
     }
 
-    public ObservableList<Map<String,String>> searchMemberdata(String searchMember) {
+    public ObservableList<Member> searchMemberdata(String searchMember) {
         return loadMemberData(search(), searchMember);
     }
 
-    public ObservableList<Map<String,String>> allloadMemberData(){
+    public ObservableList<Member> allloadMemberData(){
         return loadMemberData(all(), null);
     }
+
     private  String all() {
         return "SELECT * FROM members;";
     }
+
     private  String search() {
         return "SELECT * FROM members WHERE member_id LIKE ? " +
                 "OR name LIKE ? " +

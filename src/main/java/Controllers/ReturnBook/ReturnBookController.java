@@ -46,8 +46,9 @@ public class ReturnBookController {
     }
 
     public String bookReturn(Borrow borrow){
-        String searchSQL = "SELECT issue_date FROM borrowings WHERE borrowing_id = ?";
+        String searchSQL = "SELECT issue_date, book_id, status FROM borrowings WHERE borrowing_id = ?";
         String updateSQL = "UPDATE borrowings SET return_date = ? ,status = 'Returned' WHERE borrowing_id =? ";
+        String updateBookSQL = "UPDATE books SET available_quantity = available_quantity + 1 WHERE book_id = ?";
 
         if (borrow == null || borrow.getId() == null ||
                 borrow.getReturnDate() == null) {
@@ -65,12 +66,17 @@ public class ReturnBookController {
 
             LocalDate returnDate = borrow.getReturnDate();
 
+
+
             if (resultSet.next()) {
                 LocalDate issueDate = resultSet.getDate("issue_date").toLocalDate();
+
+                borrow.setBookId(resultSet.getInt("book_id"));
 
                 if (returnDate.isBefore(issueDate)) {
                     return "Return date cannot be before the Borrowed date.";
                 }
+
 
             }
 
@@ -79,6 +85,10 @@ public class ReturnBookController {
             preparedStatement.setInt(2,borrow.getId());
 
             preparedStatement.executeUpdate();
+
+                PreparedStatement updateBook = connection.prepareStatement(updateBookSQL);
+                updateBook.setInt(1, borrow.getBookId());
+                updateBook.executeUpdate();
 
             return "Book returned successfully!";
 

@@ -3,6 +3,7 @@ package Controllers.DashBoardContent;
 import db.DBConnection;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import model.BorrowingHistory;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -14,9 +15,9 @@ import java.util.Map;
 public class OverdueBooksController {
     Connection connection = DBConnection.getInstance().getConnection();
 
-    private ObservableList<Map<String, String>> loadOverdueBookData(String sql, String searchOverdueBook) {
+    private ObservableList<BorrowingHistory> loadOverdueBookData(String sql, String searchOverdueBook) {
 
-        ObservableList<Map<String, String>> overDueBookList = FXCollections.observableArrayList();
+        ObservableList<BorrowingHistory> overDueBookList = FXCollections.observableArrayList();
 
         try {
             PreparedStatement preparedStatement = connection.prepareStatement(sql);
@@ -38,17 +39,17 @@ public class OverdueBooksController {
 
             while (resultSet.next()) {
 
-                Map<String, String> OverdueBooks = new HashMap<>();
+                BorrowingHistory borrowingHistory = new BorrowingHistory();
 
-                OverdueBooks.put("borrowing_id", resultSet.getString("borrowing_id"));
-                OverdueBooks.put("member_name", resultSet.getString("member_name"));
-                OverdueBooks.put("title", resultSet.getString("title"));
-                OverdueBooks.put("issue_date", resultSet.getString("issue_date"));
-                OverdueBooks.put("due_date", resultSet.getString("due_date"));
-                OverdueBooks.put("days_overdue", resultSet.getString("days_overdue"));
-                OverdueBooks.put("status", resultSet.getString("status"));
+                borrowingHistory.setBorrowingId( resultSet.getString("borrowing_id"));
+                borrowingHistory.setMemberName( resultSet.getString("member_name"));
+                borrowingHistory.setBookTitle( resultSet.getString("title"));
+                borrowingHistory.setIssueDate( resultSet.getString("issue_date"));
+                borrowingHistory.setDueDate( resultSet.getString("due_date"));
+                borrowingHistory.setDaysOverdue(resultSet.getInt("days_overdue"));
+                borrowingHistory.setStatus( resultSet.getString("status"));
 
-                overDueBookList.add(OverdueBooks);
+                overDueBookList.add(borrowingHistory);
 
             }
 
@@ -60,7 +61,7 @@ public class OverdueBooksController {
 
     }
 
-    public ObservableList<Map<String,String>> allOverdueBookData() {
+    public ObservableList<BorrowingHistory> allOverdueBookData() {
         return loadOverdueBookData(all(), null);
     }
 
@@ -72,7 +73,7 @@ public class OverdueBooksController {
                 "WHERE b.due_date < CURDATE() AND b.return_date IS NULL ORDER BY b.due_date DESC;";
     }
 
-    public ObservableList<Map<String,String>> searchOverdueBookData(String searchOverdueBook) {
+    public ObservableList<BorrowingHistory> searchOverdueBookData(String searchOverdueBook) {
         return loadOverdueBookData(search(), searchOverdueBook);
     }
 

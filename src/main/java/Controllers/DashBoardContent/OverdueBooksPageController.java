@@ -15,6 +15,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
+import model.BorrowingHistory;
 
 import java.io.IOException;
 import java.net.URL;
@@ -54,28 +55,28 @@ public class OverdueBooksPageController implements Initializable {
     private Button btnOverdueBooks_Search;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colBookTitle;
+    private TableColumn<BorrowingHistory,String> colBookTitle;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colDaysOverdue;
+    private TableColumn<BorrowingHistory,String> colDaysOverdue;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colDueDate;
+    private TableColumn<BorrowingHistory,String> colDueDate;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colIssueDate;
+    private TableColumn<BorrowingHistory,String> colIssueDate;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colIssueID;
+    private TableColumn<BorrowingHistory,String> colIssueID;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colMemberName;
+    private TableColumn<BorrowingHistory,String> colMemberName;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colStatus;
+    private TableColumn<BorrowingHistory,String> colStatus;
 
     @FXML
-    private TableView<Map<String,String>> tblOverdueBooks;
+    private TableView<BorrowingHistory> tblOverdueBooks;
 
     @FXML
     private TextField txtOverdueBooksCount;
@@ -84,7 +85,7 @@ public class OverdueBooksPageController implements Initializable {
     private TextField txtOverdueBooks_SearchBar;
 
 
-    private ObservableList<Map<String, String>> OverdueBookList = FXCollections.observableArrayList();
+    private ObservableList<BorrowingHistory> OverdueBookList = FXCollections.observableArrayList();
 
     @FXML
     void btnLogOutOnAction(ActionEvent event) {
@@ -177,21 +178,19 @@ public class OverdueBooksPageController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
-        txtOverdueBooksCount.setText(dashboardController.overdueBookCount());
-
-        OverdueBookList = overdueBooksController.allOverdueBookData();
+        txtOverdueBooksCount.setText(dashboardController.overdueBookCount());overdueBooksController.allOverdueBookData();
         setCurrentlyBorrowedBookTable();
 
     }
 
     private void setCurrentlyBorrowedBookTable() {
-        colIssueID.setCellValueFactory(cell-> new SimpleStringProperty(cell.getValue().getOrDefault("borrowing_id","")));
-        colMemberName.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("member_name","")));
-        colBookTitle.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("title","")));
-        colIssueDate.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("issue_date","")));
-        colDueDate.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("due_date","")));
-        colDaysOverdue.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("days_overdue","")));
-        colStatus.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("status","")));
+        colIssueID.setCellValueFactory(cell-> new SimpleStringProperty(cell.getValue().getBorrowingId()));
+        colMemberName.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getMemberName()));
+        colBookTitle.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getBookTitle()));
+        colIssueDate.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getIssueDate()));
+        colDueDate.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getDueDate()));
+        colDaysOverdue.setCellValueFactory(cell->new SimpleStringProperty(String.valueOf(cell.getValue().getDaysOverdue())));
+        colStatus.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getStatus()));
 
         tblOverdueBooks.setItems(OverdueBookList);
     }

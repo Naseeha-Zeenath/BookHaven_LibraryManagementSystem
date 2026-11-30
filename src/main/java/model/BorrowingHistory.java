@@ -8,6 +8,15 @@ public class BorrowingHistory {
     private String issueDate;
     private String dueDate;
     private String returnDate;
+    private Integer daysOverdue;
+
+    public Integer getDaysOverdue() {
+        return daysOverdue;
+    }
+
+    public void setDaysOverdue(Integer daysOverdue) {
+        this.daysOverdue = daysOverdue;
+    }
 
     public String getStatus() {
         return status;
@@ -65,13 +74,14 @@ public class BorrowingHistory {
         this.borrowingId = borrowingId;
     }
 
-    public BorrowingHistory(String borrowingId, String memberName, String bookTitle, String issueDate, String dueDate, String returnDate, String status) {
+    public BorrowingHistory(String borrowingId, String memberName, String bookTitle, String issueDate, String dueDate, String returnDate, Integer daysOverdue, String status) {
         this.borrowingId = borrowingId;
         this.memberName = memberName;
         this.bookTitle = bookTitle;
         this.issueDate = issueDate;
         this.dueDate = dueDate;
         this.returnDate = returnDate;
+        this.daysOverdue = daysOverdue;
         this.status = status;
     }
 

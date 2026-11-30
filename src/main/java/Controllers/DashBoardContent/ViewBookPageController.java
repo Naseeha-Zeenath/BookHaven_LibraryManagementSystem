@@ -13,6 +13,7 @@ import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import model.Book;
 
 import java.io.IOException;
 import java.net.URL;
@@ -52,31 +53,31 @@ public class ViewBookPageController implements Initializable {
     private Button btnTotalBooks_Search;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colAuthor;
+    private TableColumn<Book,String> colAuthor;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colBookId;
+    private TableColumn<Book,String> colBookId;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colCategory;
+    private TableColumn<Book,String> colCategory;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colIsbn;
+    private TableColumn<Book,String> colIsbn;
 
     @FXML
-    private TableColumn<Map<String,String>,String>  colOnStock;
+    private TableColumn<Book,String>  colOnStock;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colPublished_year;
+    private TableColumn<Book,String> colPublished_year;
 
     @FXML
-    private TableColumn<Map<String,String>,String> colQuantity;
+    private TableColumn<Book,String> colQuantity;
 
     @FXML
-    private TableColumn<Map<String,String>,String>  colTitle;
+    private TableColumn<Book,String>  colTitle;
 
     @FXML
-    private TableView<Map<String, String>> tblBooks;
+    private TableView<Book> tblBooks;
 
 
     @FXML
@@ -89,18 +90,17 @@ public class ViewBookPageController implements Initializable {
     @FXML
     private TextField txtTotalBooks_SearchBar;
 
-    private ObservableList<Map<String, String>> masterBookList = FXCollections.observableArrayList();
-    private FilteredList<Map<String, String>> filteredStudentList;
+    private ObservableList<Book> masterBookList = FXCollections.observableArrayList();
 
     private void setMemberTable(){
-        colBookId.setCellValueFactory(cell-> new SimpleStringProperty(cell.getValue().getOrDefault("book_id","")));
-        colIsbn.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("isbn","")));
-        colTitle.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("title","")));
-        colAuthor.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("author_name","")));
-        colCategory.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("category_name","")));
-        colPublished_year.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("published_year","")));
-        colQuantity.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("quantity","")));
-        colOnStock.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getOrDefault("available_quantity","")));
+        colBookId.setCellValueFactory(cell-> new SimpleStringProperty(String.valueOf(cell.getValue().getId())));
+        colIsbn.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getIsbn()));
+        colTitle.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getTitle()));
+        colAuthor.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getAuthorName()));
+        colCategory.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getCategoryName()));
+        colPublished_year.setCellValueFactory(cell->new SimpleStringProperty(String.valueOf(cell.getValue().getYear())));
+        colQuantity.setCellValueFactory(cell->new SimpleStringProperty(String.valueOf(cell.getValue().getQuantity())));
+        colOnStock.setCellValueFactory(cell->new SimpleStringProperty(String.valueOf(cell.getValue().getAvailableQty())));
 
         tblBooks.setItems(masterBookList);
 

@@ -13,15 +13,36 @@ public class Book {
 
     private Integer authorId;
 
-    public Book(Integer id, String title, String isbn, Integer year, Integer quantity, Integer availableQty, Integer authorId, Integer categoryId) {
-        this.id = id;
-        this.title = title;
-        this.isbn = isbn;
-        this.year = year;
-        this.quantity = quantity;
-        this.availableQty = availableQty;
-        this.authorId = authorId;
+    private String authorName;
+    private String categoryName;
+
+    public Book(Integer categoryId, String categoryName, String authorName, Integer authorId, Integer availableQty, Integer quantity, Integer year, String isbn, String title, Integer id) {
         this.categoryId = categoryId;
+        this.categoryName = categoryName;
+        this.authorName = authorName;
+        this.authorId = authorId;
+        this.availableQty = availableQty;
+        this.quantity = quantity;
+        this.year = year;
+        this.isbn = isbn;
+        this.title = title;
+        this.id = id;
+    }
+
+    public String getAuthorName() {
+        return authorName;
+    }
+
+    public void setAuthorName(String authorName) {
+        this.authorName = authorName;
+    }
+
+    public String getCategoryName() {
+        return categoryName;
+    }
+
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
     }
 
     public Book() {
@@ -51,7 +72,7 @@ public class Book {
         this.isbn = isbn;
     }
 
-    public int getYear() {
+    public Integer getYear() {
         return year;
     }
 
